@@ -7,7 +7,7 @@ const $=id=>document.getElementById(id);
 let G=null;
 const player=sol=>({sol,mine:[null,null,null,null,null],crosses:{},probes:{},log:[],q:0,tries:2,over:false});
 const who=i=>'Joueur '+(i+1);
-function cover(html,btns){$('cover').innerHTML=html+btns.map((b,i)=>`<button class="${i?'':'go'}">${b[0]}</button>`).join('');$('cover').hidden=false;
+function cover(html,btns){$('cover').innerHTML=html+btns.map((b,i)=>`<button class="${i?'':'go'}">${b[0]}${b[3]?`<small>${b[3]}</small>`:''}</button>`).join('');$('cover').hidden=false;
  $('cover').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(!btns[i][2])$('cover').hidden=true;btns[i][1](b)});scrollTo(0,0)}
 // illustration d'accueil : une mine au hasard et la plus belle de ses ondes
 function art(){
@@ -15,7 +15,11 @@ function art(){
  const p=best.w.path.map(([x,y,c])=>[M+x*S,M+y*S,c]);let s='';
  for(let k=1;k<p.length;k++){const q=`x1="${p[k-1][0]}" y1="${p[k-1][1]}" x2="${p[k][0]}" y2="${p[k][1]}" stroke-linecap="round"`;s+=`<line ${q} stroke="#fff" stroke-opacity=".25" stroke-width="11"/><line ${q} stroke="#fff" stroke-width="5.5"/><line ${q} stroke="${glow(p[k-1][2])}" stroke-width="3.5"/>`}
  return`<svg viewBox="0 0 360 300" aria-hidden="true">${best.l.map((o,i)=>poly(i,o,'')).join('')}${s}</svg>`}
-function menu(){cover(art()+'<h2>Sonar des gemmes</h2><p>Retrouvez les gemmes cachées en envoyant des ondes dans la mine.</p>',[['Solo',fresh],[dailyLabel(),daily],['Duel',duel],['Records',records]])}
+function menu(){cover(art()+'<h2>Sonar des gemmes</h2><p>Retrouvez les gemmes cachées en envoyant des ondes dans la mine.</p>',[
+ ['Solo',fresh,,'Une mine au hasard, à votre rythme.'],
+ [dailyLabel(),daily,,'La même mine pour tous, une fois par jour.'],
+ ['Duel',duel,,'À deux sur cet appareil, chacun cache sa mine.'],
+ ['Records',records]])}
 function begin(text){peek=false;hl=-1;st=G.pl[G.turn];mode='Wave';setMode('Wave');if(text)say(text)}
 // --- records et défi du jour (gardés sur cet appareil) ---
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -125,7 +129,7 @@ function render(){
  fxTok++;
  if(G.phase==='over'&&!G.shown){G.shown=true;if(!G.duel&&record(!!G.won))$('msg').innerHTML+=' <b>Nouveau record !</b>';scrollTo({top:0,behavior:calm()?'auto':'smooth'});const tok=fxTok;setTimeout(()=>{if(tok===fxTok)replay()},900)}
  const hide=G.phase==='hide',play=G.phase==='play',show=(id,v)=>$(id).hidden=!v;
- show('modes',!hide);show('hist',!hide);show('rand',hide);show('hid',hide);show('ok',!hide);show('give',!hide);
+ show('modes',!hide);show('hist',!hide);show('rand',hide);show('hid',hide);show('ok',!hide);show('give',!hide);show('rSolo',!G.duel);show('rDuel',G.duel);
  show('replay',G.phase==='over'&&st.log.some(l=>l.a!==undefined));show('hint',G.phase==='over');show('share',G.phase==='over'&&!!G.daily);
  show('end',G.duel&&(G.phase==='over'||play&&(G.acted||G.fin)));
  $('end').textContent=G.phase==='over'?"Voir l'autre grille":G.fin&&G.turn===1?'Renoncer':'Finir mon tour';
@@ -186,7 +190,7 @@ function cell(e){
  draw();
 }
 $('log').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;hl=hl===+b.dataset.l?-1:+b.dataset.l;draw();if(G.phase==='over'&&hl>=0&&st.log[hl].a!==undefined)ray(st.log[hl].a)};
-$('key').innerHTML=Object.keys(COL).filter(c=>c).map(c=>`<tr><td>${chip(c)}</td><td>${mix(c)}</td></tr>`).join('')+`<tr><td>${chip('')}</td><td>aucune gemme touchée</td></tr>`;
+$('key').innerHTML=Object.keys(COL).filter(c=>c).map(c=>`<tr><td><span class="sw" style="background:${COL[c][1]}"></span>${chip(c)}</td><td>${mix(c)}</td></tr>`).join('')+`<tr><td><span class="sw"></span>${chip('')}</td><td>aucune gemme touchée</td></tr>`;
 $('tray').onclick=e=>{const b=e.target.closest('[data-p]');if(!b||moved)return;sel=+b.dataset.p;draw();say(st.mine[sel]?'Gemme sélectionnée.':'Faites glisser la gemme sur la grille.')};
 function change(f){const o=st.mine[sel];if(!o||st.over)return say('Faites d\'abord glisser la gemme sur la grille.');f(o);fit(sel,o);draw()}
 // tourne autour du centre pour que la gemme reste sous le doigt

@@ -36,15 +36,14 @@
 </div>
 <div id="hist"><h2>Historique (touchez un coup pour le revoir sur la grille)</h2>
 <ol id="log"></ol></div>
-<details open><summary>Table des couleurs</summary><table id="key"></table></details>
-<details><summary>Règles</summary>
-<p>Cinq gemmes sont cachées dans une mine de 10 × 8 : une rouge, une jaune, une bleue et deux blanches. Deux gemmes ne se touchent jamais par un côté (par un coin, c'est possible).</p>
-<p>Une onde avance en ligne droite. Un bord plat la renvoie en arrière, un bord en biais la fait tourner à angle droit. Elle prend les couleurs des gemmes touchées, qui se mélangent.</p>
-<p>À la fin de la partie, les ondes tirées se redessinent une à une. Touchez ensuite n'importe quel numéro ou lettre pour voir le trajet de son onde.</p>
-<p>« Sonder » révèle la couleur présente dans une case. Vous avez 2 essais pour proposer la disposition exacte. Moins vous posez de questions, mieux c'est.</p>
-<p>Le défi du jour propose la même mine à tout le monde, une seule fois par jour. Le score est le nombre de questions posées.</p>
-<p>En duel, chacun cache ses gemmes puis cherche celles de l'autre. À chaque tour, une seule action : une onde, une case sondée ou une solution. « Voir ma mine » montre à tout moment vos gemmes et les coups de l'adversaire. Deux solutions fausses font perdre. Si le joueur 1 trouve en premier, le joueur 2 a un dernier tour pour proposer sa solution et obtenir l'égalité.</p>
-<p>Pour placer : faites glisser une gemme sur la grille ; le contour montre où elle va se poser. Touchez une gemme posée pour la tourner, ou sortez-la de la grille pour la retirer. La rouge est la seule à changer de forme quand on la retourne : elle a son propre bouton. Un contour rouge signale des gemmes qui se chevauchent ou se touchent par un côté.</p>
+<details open id="colors"><summary>Table des couleurs</summary><table id="key"></table></details>
+<details id="rules"><summary>Règles</summary>
+<p><b>But :</b> retrouver la place exacte de cinq gemmes : une rouge, une jaune, une bleue et deux blanches. Elles peuvent se toucher par un coin, jamais par un côté.</p>
+<p><b>Onde :</b> un bord plat la renvoie en arrière, un bord en biais la fait tourner à angle droit. Elle prend les couleurs des gemmes touchées, qui se mélangent.</p>
+<p><b>Sonder :</b> révèle la couleur d'une case.</p>
+<p><b>Placer :</b> faites glisser une gemme sur la grille, touchez-la pour la tourner, sortez-la pour la retirer. Un contour rouge signale une gemme mal placée.</p>
+<p id="rSolo"><b>Gagner :</b> placez les cinq gemmes, puis proposez votre solution. Deux erreurs et c'est perdu. Chaque onde ou case sondée compte comme une question : moins vous en posez, mieux c'est.</p>
+<p id="rDuel" hidden><b>Duel :</b> une seule action par tour : une onde, une case sondée ou une solution. Deux solutions fausses font perdre. Si le joueur 1 trouve en premier, le joueur 2 a un dernier tour pour égaliser. « Voir ma mine » montre vos gemmes et les coups de l'adversaire.</p>
 </details>
 <script type="module" src="js/app.js"></script>
 </body>
