@@ -6,6 +6,14 @@ h1,#cover h2{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:8
 h1{font-size:30px;margin:4px 0;color:var(--lamp)}
 button{font:inherit;color:var(--fg);background:var(--btn);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 button:disabled{opacity:.4}
+/* gérer la partie : en haut et en simple texte, à l'écart des boutons de jeu */
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#game{display:flex;margin-left:auto}
+#game button{background:none;border-color:transparent;padding:9px 6px;font-size:13px;color:#a9b4c4}
+#game #give{color:#f09a9a}
+#game button:hover{text-decoration:underline}
+@media (max-width:420px){h1{font-size:24px}#game button{font-size:12px}}
+@media (max-width:374px){h1{font-size:22px}}
 button.on{background:var(--acc);border-color:var(--acc);color:#06231e}
 button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

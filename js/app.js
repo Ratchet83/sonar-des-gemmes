@@ -129,7 +129,7 @@ function render(){
  fxTok++;
  if(G.phase==='over'&&!G.shown){G.shown=true;if(!G.duel&&record(!!G.won))$('msg').innerHTML+=' <b>Nouveau record !</b>';scrollTo({top:0,behavior:calm()?'auto':'smooth'});const tok=fxTok;setTimeout(()=>{if(tok===fxTok)replay()},900)}
  const hide=G.phase==='hide',play=G.phase==='play',show=(id,v)=>$(id).hidden=!v;
- show('modes',!hide);show('hist',!hide);show('rand',hide);show('hid',hide);show('ok',!hide);show('give',!hide);show('rSolo',!G.duel);show('rDuel',G.duel);
+ show('modes',!hide);show('hist',!hide);show('rand',hide);show('hid',hide);show('ok',!hide);show('give',play);show('rSolo',!G.duel);show('rDuel',G.duel);
  show('replay',G.phase==='over'&&st.log.some(l=>l.a!==undefined));show('hint',G.phase==='over');show('share',G.phase==='over'&&!!G.daily);
  show('end',G.duel&&(G.phase==='over'||play&&(G.acted||G.fin)));
  $('end').textContent=G.phase==='over'?"Voir l'autre grille":G.fin&&G.turn===1?'Renoncer':'Finir mon tour';
