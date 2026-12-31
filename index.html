@@ -26,9 +26,7 @@
 <div id="msg" aria-live="polite">Touchez un numéro ou une lettre pour envoyer une onde.</div>
 <svg id="board" viewBox="0 0 360 300"></svg>
 <div class="row act"><button id="end" class="go" hidden></button><button id="share" hidden>Copier mon résultat</button><button id="replay" hidden>▶ Revoir les ondes</button><span id="hint" hidden>Touchez un numéro ou une lettre pour voir le trajet de son onde.</span></div>
-<div id="hist"><h2>Historique (touchez un coup pour le revoir sur la grille)</h2>
-<ol id="log"></ol></div>
-<h2 class="act">Gemmes à faire glisser sur la grille</h2>
+<h2 class="act" id="trayT">Gemmes à faire glisser sur la grille</h2>
 <div class="row act" id="tray"></div>
 <div class="row act">
 <button id="rot">↻ Tourner</button><button id="flip" disabled>⇋ Retourner la rouge</button><button id="del">Retirer</button>
@@ -36,6 +34,8 @@
 <div class="row act">
 <button id="rand" hidden>🎲 Au hasard</button><button id="hid" class="go" hidden>✔ Mes gemmes sont cachées</button><button id="ok">✔ Proposer ma solution</button><button id="new">Nouvelle partie</button><button id="give">Abandonner</button>
 </div>
+<div id="hist"><h2>Historique (touchez un coup pour le revoir sur la grille)</h2>
+<ol id="log"></ol></div>
 <details open><summary>Table des couleurs</summary><table id="key"></table></details>
 <details><summary>Règles</summary>
 <p>Cinq gemmes sont cachées dans une mine de 10 × 8 : une rouge, une jaune, une bleue et deux blanches. Deux gemmes ne se touchent jamais par un côté (par un coin, c'est possible).</p>
