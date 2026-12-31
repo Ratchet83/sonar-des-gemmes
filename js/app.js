@@ -77,7 +77,7 @@ function facets(p){
   `<polygon points="${inn.join(' ')}" fill="#fff" fill-opacity=".16" stroke="none"/>`}
 const pix=(i,o)=>placed(i,o).map(([x,y])=>[M+x*S,M+y*S]);
 function poly(i,o,extra){const p=pix(i,o),c=FILL[PIECES[i].c],t=p.join(' ');
- return`<g ${extra}><polygon points="${t}" fill="none" stroke="${c}" stroke-width="13" stroke-opacity=".12" stroke-linejoin="round"/><polygon points="${t}" fill="none" stroke="${c}" stroke-width="6" stroke-opacity=".22" stroke-linejoin="round"/><polygon points="${t}" fill="${c}" stroke-linejoin="round"/>${facets(p)}</g>`}
+ return`<g ${extra}><polygon points="${t}" fill="none" stroke="${c}" stroke-width="13" stroke-opacity=".12" stroke-linejoin="round" pointer-events="none"/><polygon points="${t}" fill="none" stroke="${c}" stroke-width="6" stroke-opacity=".22" stroke-linejoin="round" pointer-events="none"/><polygon points="${t}" fill="${c}" stroke-linejoin="round"/>${facets(p)}</g>`}
 // « Voir ma mine » : mes gemmes et les coups de l'adversaire, en lecture seule (ses gemmes posées restent secrètes)
 let peek=false,before='';
 function draw(){
@@ -134,6 +134,8 @@ function render(){
  for(let x=0;x<=W;x++)s+=`<path d="M${M+x*S} ${M}v${H*S}" stroke="var(--line)"/>`;
  for(let y=0;y<=H;y++)s+=`<path d="M${M} ${M+y*S}h${W*S}" stroke="var(--line)"/>`;
  if(st.over)st.sol.forEach((o,i)=>s+=poly(i,o,'stroke="#fff" stroke-width="1"'));
+ // zone de toucher élargie autour des gemmes, dessinée dessous pour ne pas empiéter sur les voisines
+ if(!st.over)st.mine.forEach((o,i)=>{if(o)s+=`<polygon data-h="${i}" points="${pix(i,o).join(' ')}" fill="none" stroke="none" stroke-width="22" stroke-linejoin="round" pointer-events="all"/>`});
  st.mine.forEach((o,i)=>{if(!o)return;if(st.over&&st.sol.length){s+=`<polygon class="nohit" points="${pix(i,o).join(' ')}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/>`;return}
   const bad=!st.over&&clash(i,o),on=i===sel&&!st.over;
   s+=poly(i,o,`data-g="${i}" opacity=".92" stroke="${bad?'#ff4d4d':on?'var(--acc)':'#0a0e16'}" stroke-width="${bad||on?3:1}"`)});
@@ -166,7 +168,10 @@ function fit(i,o){const p=points(i,o.rot,o.flip);o.x=Math.max(0,Math.min(o.x,W-M
 $('board').onclick=e=>{
  if(moved||peek)return;
  const g=e.target.closest('[data-n]');if(g)return wave(+g.dataset.n);
- const gem=e.target.closest('[data-g]');if(gem&&mode==='Wave'&&!st.over){sel=+gem.dataset.g;return turn()}
+ cell(e);
+};
+// toucher une case : sonder ou marquer vide, selon le mode
+function cell(e){
  const r=$('board').getBoundingClientRect(),k=360/r.width;
  const x=Math.floor(((e.clientX-r.left)*k-M)/S),y=Math.floor(((e.clientY-r.top)*k-M)/S);
  if(x<0||y<0||x>=W||y>=H||st.over)return;const key=x+','+y;
@@ -179,7 +184,7 @@ $('board').onclick=e=>{
  }else if(mode==='Cross'){st.crosses[key]?delete st.crosses[key]:st.crosses[key]=1}
  else return;
  draw();
-};
+}
 $('log').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;hl=hl===+b.dataset.l?-1:+b.dataset.l;draw();if(G.phase==='over'&&hl>=0&&st.log[hl].a!==undefined)ray(st.log[hl].a)};
 $('key').innerHTML=Object.keys(COL).filter(c=>c).map(c=>`<tr><td>${chip(c)}</td><td>${mix(c)}</td></tr>`).join('')+`<tr><td>${chip('')}</td><td>aucune gemme touchée</td></tr>`;
 $('tray').onclick=e=>{const b=e.target.closest('[data-p]');if(!b||moved)return;sel=+b.dataset.p;draw();say(st.mine[sel]?'Gemme sélectionnée.':'Faites glisser la gemme sur la grille.')};
@@ -196,16 +201,18 @@ let drag=null,moved=false;
 function gridPos(e){const r=$('board').getBoundingClientRect(),k=r.width/360;return[((e.clientX-r.left)/k-M)/S,((e.clientY-r.top)/k-M)/S]}
 function dragDown(e){
  moved=false;if(peek||st.over||drag||e.button>0)return;
- const g=e.target.closest('[data-g]'),b=e.target.closest('[data-p]');if(!g&&!b)return;
- const i=+(g?g.dataset.g:b.dataset.p),m=st.mine[i],o=m?{...m}:{x:0,y:0,rot:0,flip:false},[w,h]=dims(i,o),[px,py]=gridPos(e);
+ const g=e.target.closest('[data-g],[data-h]'),b=e.target.closest('[data-p]');if(!g&&!b)return;
+ const i=+(g?g.dataset.g??g.dataset.h:b.dataset.p),m=st.mine[i],o=m?{...m}:{x:0,y:0,rot:0,flip:false},[w,h]=dims(i,o),[px,py]=gridPos(e);
  // depuis la réserve au doigt, la gemme flotte un peu au-dessus pour rester visible
- drag={i,o,w,h,id:e.pointerId,sx:e.clientX,sy:e.clientY,on:false,off:g?[px-o.x,py-o.y]:[w/2,h/2+(e.pointerType==='touch'?1.5:0)]};
+ drag={i,o,w,h,id:e.pointerId,sx:e.clientX,sy:e.clientY,on:false,
+  // un doigt tremble plus qu'une souris : il faut bouger davantage pour que ce soit un glissement
+  slop:e.pointerType==='touch'?12:6,grid:!!g,near:!!g&&g.dataset.h!==undefined,off:g?[px-o.x,py-o.y]:[w/2,h/2+(e.pointerType==='touch'?1.5:0)]};
 }
 function dragMove(e){
  if(!drag||e.pointerId!==drag.id)return;
  const NS='http://www.w3.org/2000/svg',d=drag;
  if(!d.on){
-  if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<6)return;
+  if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<d.slop)return;
   d.on=moved=true;sel=d.i;
   const pts=points(d.i,d.o.rot,d.o.flip).join(' '),k=$('board').getBoundingClientRect().width/360;
   d.ghost=document.createElementNS(NS,'svg');d.ghost.id='ghost';
@@ -226,11 +233,15 @@ function dragMove(e){
 }
 function dragEnd(e){
  if(!drag||e.pointerId!==drag.id)return;
- const d=drag;drag=null;if(!d.on)return;
+ const d=drag;drag=null;
+ // toucher simple, traité ici car le navigateur n'envoie pas toujours de clic quand le doigt a un peu bougé
+ if(!d.on){if(!d.grid||e.type!=='pointerup')return;moved=true;
+  if(G.phase==='hide'||mode==='Wave'||mode==='Cross'&&!d.near){sel=d.i;return turn()}
+  return cell(e)}
  d.ghost.remove();
  if(e.type==='pointerup'){
   st.mine[d.i]=d.out?null:d.o;
-  say(d.out?'Gemme retirée de la grille.':clash(d.i,d.o)?'Attention : cette gemme en chevauche une autre ou la touche par un côté.':'Gemme posée. Touchez-la pour la tourner.');
+  say(d.out?'Gemme retirée de la grille.':clash(d.i,d.o)?'Attention : cette gemme en chevauche une autre ou la touche par un côté.':'Gemme posée. '+(mode==='Cell'&&G.phase!=='hide'?'« Tourner » la fait pivoter.':'Touchez-la pour la tourner.'));
  }
  draw();
 }

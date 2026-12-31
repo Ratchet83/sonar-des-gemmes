@@ -32,7 +32,7 @@ summary{font-weight:600;padding:6px 0;cursor:pointer}
 /* écran court : on gagne la hauteur du titre pour voir la grille et les gemmes ensemble */
 @media (max-height:700px){#trayT{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}}
 #tray,#board{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#board [data-g]{cursor:grab;touch-action:none}
+#board [data-g],#board [data-h]{cursor:grab;touch-action:none}
 #board .nohit{pointer-events:none}
 #ghost{position:fixed;pointer-events:none;overflow:visible;z-index:9;opacity:.75}
 #tray button.used{opacity:.35}
