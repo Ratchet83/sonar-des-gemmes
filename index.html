@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sonar des gemmes</title>
+<meta name="description" content="Jeu de déduction : localisez des gemmes cachées en envoyant des ondes. Solo, duel et défi du jour.">
+<meta name="theme-color" content="#0d121c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sonar">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="cover"></div>
+<h1>Sonar des gemmes</h1>
+<div id="score"></div>
+<div class="row"><button id="peek" hidden></button></div>
+<div class="row act" id="modes">
+<button id="mWave" class="on">〰 Onde</button><button id="mCell">🔍 Sonder</button><button id="mCross">✕ Vide</button>
+</div>
+<div id="msg" aria-live="polite">Touchez un numéro ou une lettre pour envoyer une onde.</div>
+<svg id="board" viewBox="0 0 360 300"></svg>
+<div class="row act"><button id="end" class="go" hidden></button><button id="share" hidden>Copier mon résultat</button><button id="replay" hidden>▶ Revoir les ondes</button><span id="hint" hidden>Touchez un numéro ou une lettre pour voir le trajet de son onde.</span></div>
+<div id="hist"><h2>Historique (touchez un coup pour le revoir sur la grille)</h2>
+<ol id="log"></ol></div>
+<h2 class="act">Gemmes à faire glisser sur la grille</h2>
+<div class="row act" id="tray"></div>
+<div class="row act">
+<button id="rot">↻ Tourner</button><button id="flip" disabled>⇋ Retourner la rouge</button><button id="del">Retirer</button>
+</div>
+<div class="row act">
+<button id="rand" hidden>🎲 Au hasard</button><button id="hid" class="go" hidden>✔ Mes gemmes sont cachées</button><button id="ok">✔ Proposer ma solution</button><button id="new">Nouvelle partie</button><button id="give">Abandonner</button>
+</div>
+<details open><summary>Table des couleurs</summary><table id="key"></table></details>
+<details><summary>Règles</summary>
+<p>Cinq gemmes sont cachées dans une mine de 10 × 8 : une rouge, une jaune, une bleue et deux blanches. Deux gemmes ne se touchent jamais par un côté (par un coin, c'est possible).</p>
+<p>Une onde avance en ligne droite. Un bord plat la renvoie en arrière, un bord en biais la fait tourner à angle droit. Elle prend les couleurs des gemmes touchées, qui se mélangent.</p>
+<p>À la fin de la partie, les ondes tirées se redessinent une à une. Touchez ensuite n'importe quel numéro ou lettre pour voir le trajet de son onde.</p>
+<p>« Sonder » révèle la couleur présente dans une case. Vous avez 2 essais pour proposer la disposition exacte. Moins vous posez de questions, mieux c'est.</p>
+<p>Le défi du jour propose la même mine à tout le monde, une seule fois par jour. Le score est le nombre de questions posées.</p>
+<p>En duel, chacun cache ses gemmes puis cherche celles de l'autre. À chaque tour, une seule action : une onde, une case sondée ou une solution. « Voir ma mine » montre à tout moment vos gemmes et les coups de l'adversaire. Deux solutions fausses font perdre. Si le joueur 1 trouve en premier, le joueur 2 a un dernier tour pour proposer sa solution et obtenir l'égalité.</p>
+<p>Pour placer : faites glisser une gemme sur la grille ; le contour montre où elle va se poser. Touchez une gemme posée pour la tourner, ou sortez-la de la grille pour la retirer. La rouge est la seule à changer de forme quand on la retourne : elle a son propre bouton. Un contour rouge signale des gemmes qui se chevauchent ou se touchent par un côté.</p>
+</details>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
